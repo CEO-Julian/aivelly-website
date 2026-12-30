@@ -286,3 +286,82 @@ test('order page: honest about commitment, all fields labelled, plan preselect w
   assert.match(read('public/assets/js/order.js'), /searchParams|URLSearchParams/);
   assert.match(read('public/polityka-prywatnosci.html'), /Zamów wdrożenie/);
 });
+
+// ---------------- v8: programowanie, realizacje, wersja angielska ----------------
+const en = read('public/en/index.html');
+
+test('programming section, portfolio and website care are present and linked', () => {
+  for (const id of ['programowanie', 'realizacje']) {
+    assert.match(html, new RegExp(`id="${id}"`));
+    assert.ok(html.includes(`href="#${id}"`), `link do #${id}`);
+  }
+  for (const h of ['Strony i sklepy internetowe', 'Skrypty i automatyzacje', 'Aplikacje i integracje AI', 'Stała opieka nad stroną']) {
+    assert.ok(html.includes(`<h3>${h}</h3>`), h);
+  }
+  assert.match(html, /Od 389&nbsp;zł miesięcznie/);
+  assert.match(html, /Za AIVELLY odpowiada Julian Pawliński/);
+});
+
+test('portfolio shows only own projects, with real image files and alt texts', () => {
+  for (const page of [html, en]) {
+    const works = [...page.matchAll(/<article class="work">[\s\S]*?<\/article>/g)].map((m) => m[0]);
+    assert.equal(works.length, 3);
+    for (const w of works) {
+      const img = w.match(/<img src="\/(assets\/img\/[^"]+)"[^>]*alt="([^"]{10,})"/);
+      assert.ok(img, 'obraz z opisem');
+      assert.ok(fs.statSync(path.join(ROOT, 'public', img[1])).size > 10000, img[1]);
+    }
+  }
+  assert.match(html, /Projekty własne/);
+  assert.match(en, /Our own projects/);
+  assert.doesNotMatch(en, /trusted by|our clients|testimonial|\d+\+?\s*(clients|projects|customers)|award/i);
+});
+
+test('English version: own page, language links both ways, sitemap, same form fields', () => {
+  assert.match(en, /<html lang="en">/);
+  assert.match(en, /<link rel="canonical" href="https:\/\/aivelly\.onrender\.com\/en\/">/);
+  assert.equal((en.match(/<h1[\s>]/g) || []).length, 1);
+  assert.match(en, /<meta name="description" content="[^"]{50,180}">/);
+  for (const page of [html, en]) {
+    assert.match(page, /<link rel="alternate" hreflang="pl" href="https:\/\/aivelly\.onrender\.com\/">/);
+    assert.match(page, /<link rel="alternate" hreflang="en" href="https:\/\/aivelly\.onrender\.com\/en\/">/);
+  }
+  assert.match(html, /<a class="nav-lang" href="\/en\/"/);
+  assert.match(en, /<a class="nav-lang" href="\/"/);
+  assert.match(read('public/sitemap.xml'), /<loc>https:\/\/aivelly\.onrender\.com\/en\/<\/loc>/);
+  const form = en.slice(en.indexOf('data-contact-form'), en.indexOf('</form>'));
+  const names = [...form.matchAll(/\sname="([^"]+)"/g)].map((m) => m[1]).sort();
+  assert.deepEqual(names, ['company', 'consent', 'email', 'message', 'name', 'site', 'website']);
+  for (const m of en.matchAll(/<(input|select|textarea)\b[^>]*\sid="([^"]+)"/g)) {
+    assert.ok(en.includes(`for="${m[2]}"`), `label for #${m[2]}`);
+  }
+  // bez wymyślonych danych firmy i telefonu także po angielsku
+  assert.doesNotMatch(en, /\+48|tel:|\b(NIP|VAT ID|Ltd|LLC)\b/);
+});
+
+test('contact form speaks English on the English page and Polish elsewhere', () => {
+  const bad = { name: '', email: 'x@', message: 'hi', consent: false };
+  const pl = validateContact(bad).errors;
+  const e = validateContact(bad, 'en').errors;
+  assert.equal(pl.name, 'Podaj swoje imię.');
+  assert.equal(e.name, 'Please enter your name.');
+  for (const f of ['name', 'email', 'message', 'consent']) {
+    assert.ok(e[f] && e[f] !== pl[f], f);
+    assert.doesNotMatch(e[f], /[ąćęłńóśźż]/);
+  }
+  assert.equal(validateContact({ ...valid, site: 'yourcompany.com' }, 'en').valid, true);
+  const main = read('public/assets/js/main.js');
+  assert.match(main, /document\.documentElement\.lang === 'en'/);
+  assert.match(main, /validateContact\(data, lang\)/);
+});
+
+test('local preview serves the English page and portfolio images', async (t) => {
+  const server = createServer();
+  await new Promise((r) => server.listen(0, r));
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}`;
+  assert.equal((await fetch(base + '/en/')).status, 200);
+  const img = await fetch(base + '/assets/img/realizacja-gra.jpg');
+  assert.equal(img.status, 200);
+  assert.equal(img.headers.get('content-type'), 'image/jpeg');
+});
