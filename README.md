@@ -162,7 +162,7 @@ Demo na stronie działa lokalnie, bez AI. Wersja z prawdziwym modelem Claude jes
 
 - Sekcje „Programowanie i strony” (`#programowanie`) oraz „Realizacje” (`#realizacje`) są w `public/index.html`.
   Zdjęcia realizacji leżą w `public/assets/img/`. W realizacjach pokazujemy tylko prawdziwe projekty.
-- Cena stałej opieki nad stroną („Od 249 zł miesięcznie”) występuje w dwóch miejscach w `public/index.html`:
+- Cena stałej opieki nad stroną („Od 389 zł miesięcznie”) występuje w dwóch miejscach w `public/index.html`:
   w ramce pod sekcją „Programowanie i strony” oraz w dopisku pod cennikiem. Zmieniając cenę, popraw oba.
 - Wersja angielska to `public/en/index.html` (adres `/en/`). Formularz na niej działa tak samo jak polski,
   a komunikaty są po angielsku (`validation.js` i `main.js` rozpoznają `<html lang="en">`).

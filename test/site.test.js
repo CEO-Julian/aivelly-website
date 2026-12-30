@@ -298,7 +298,7 @@ test('programming section, portfolio and website care are present and linked', (
   for (const h of ['Strony i sklepy internetowe', 'Skrypty i automatyzacje', 'Aplikacje i integracje AI', 'Stała opieka nad stroną']) {
     assert.ok(html.includes(`<h3>${h}</h3>`), h);
   }
-  assert.match(html, /Od 249&nbsp;zł miesięcznie/);
+  assert.match(html, /Od 389&nbsp;zł miesięcznie/);
   assert.match(html, /Za AIVELLY odpowiada Julian Pawliński/);
 });
 
