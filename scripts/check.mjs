@@ -47,7 +47,7 @@ export function checkSite(root = ROOT) {
       }
     }
     if (!/<title>[^<]{5,}<\/title>/.test(html)) problems.push(`${rel}: brak tytułu strony`);
-    if (!/<html lang="pl">/.test(html)) problems.push(`${rel}: brak lang="pl"`);
+    if (!/<html lang="(pl|en)">/.test(html)) problems.push(`${rel}: brak lang="pl" lub lang="en"`);
   }
 
   for (const file of files) {

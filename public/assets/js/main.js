@@ -3,6 +3,9 @@
   'use strict';
 
   var config = window.AIVELLY_CONFIG || {};
+  // Strona angielska (/en/) ma <html lang="en">: komunikaty formularza są wtedy po angielsku.
+  var lang = document.documentElement.lang === 'en' ? 'en' : 'pl';
+  function t(pl, en) { return lang === 'en' ? en : pl; }
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- Header & mobile menu ----------
@@ -80,7 +83,8 @@
     noteEl.textContent = config.formEndpoint
       ? ''
       : config.contactEmail
-        ? 'Po kliknięciu otworzy się Twój program pocztowy z gotową wiadomością do ' + config.contactEmail + '.'
+        ? t('Po kliknięciu otworzy się Twój program pocztowy z gotową wiadomością do ',
+            'Clicking the button opens your e-mail app with a ready message to ') + config.contactEmail + '.'
         : '';
   }
   var submitBtn = form.querySelector('[data-submit]');
@@ -125,7 +129,7 @@
   form.addEventListener('input', function (e) {
     var name = e.target.name;
     if (!name || !e.target.hasAttribute('aria-invalid')) return;
-    var errors = window.AivellyValidation.validateContact(readForm()).errors;
+    var errors = window.AivellyValidation.validateContact(readForm(), lang).errors;
     var only = {};
     FIELDS.forEach(function (f) {
       if (f !== name && form.elements[f].hasAttribute('aria-invalid')) only[f] = errors[f];
@@ -135,12 +139,12 @@
   });
 
   function mailtoLink(data) {
-    var subject = 'Zapytanie ze strony AIVELLY' + (data.company ? ' – ' + data.company : '');
+    var subject = t('Zapytanie ze strony AIVELLY', 'Enquiry from the AIVELLY website') + (data.company ? ' – ' + data.company : '');
     var body =
-      'Imię: ' + data.name + '\n' +
+      t('Imię: ', 'Name: ') + data.name + '\n' +
       'E-mail: ' + data.email + '\n' +
-      (data.company ? 'Firma: ' + data.company + '\n' : '') +
-      (data.site ? 'Strona: ' + data.site + '\n' : '') +
+      (data.company ? t('Firma: ', 'Company: ') + data.company + '\n' : '') +
+      (data.site ? t('Strona: ', 'Website: ') + data.site + '\n' : '') +
       '\n' + data.message;
     return 'mailto:' + encodeURIComponent(config.contactEmail) +
       '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
@@ -149,11 +153,11 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var data = readForm();
-    var result = window.AivellyValidation.validateContact(data);
+    var result = window.AivellyValidation.validateContact(data, lang);
     showErrors(result.errors);
 
     if (!result.valid) {
-      setStatus('Popraw zaznaczone pola.', 'error');
+      setStatus(t('Popraw zaznaczone pola.', 'Please correct the highlighted fields.'), 'error');
       var first = FIELDS.filter(function (f) { return result.errors[f]; })[0];
       if (first) form.elements[first].focus();
       return;
@@ -163,7 +167,7 @@
     // Option 1: a real form endpoint is configured (e.g. Formspree).
     if (config.formEndpoint) {
       submitBtn.disabled = true;
-      setStatus('Wysyłanie…');
+      setStatus(t('Wysyłanie…', 'Sending…'));
       fetch(config.formEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -173,19 +177,20 @@
           company: data.company,
           site: data.site,
           message: data.message,
-          _subject: 'Zapytanie ze strony AIVELLY',
+          _subject: t('Zapytanie ze strony AIVELLY', 'Enquiry from the AIVELLY website (EN)'),
           _gotcha: data.website,      // Formspree's own honeypot field
         }),
       })
         .then(function (res) {
           if (!res.ok) throw new Error('HTTP ' + res.status);
           form.reset();
-          setStatus('Dziękujemy – wiadomość została wysłana. Odpowiemy mailowo możliwie szybko.', 'ok');
+          setStatus(t('Dziękujemy – wiadomość została wysłana. Odpowiemy mailowo możliwie szybko.',
+            'Thank you – your message has been sent. We will reply by e-mail as soon as we can.'), 'ok');
         })
         .catch(function () {
           setStatus(
-            'Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę' +
-            (config.contactEmail ? ' albo napisz bezpośrednio na ' + config.contactEmail + '.' : '.'),
+            t('Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę', 'The message could not be sent. Please try again in a moment') +
+            (config.contactEmail ? t(' albo napisz bezpośrednio na ', ' or write directly to ') + config.contactEmail + '.' : '.'),
             'error'
           );
         })
@@ -203,17 +208,19 @@
       statusEl.className = 'form-status';
       statusEl.textContent = '';
       statusEl.append(
-        'Otwieramy Twój program pocztowy z gotową wiadomością – kliknij w nim „Wyślij”. ' +
-        'Nic się nie otworzyło? Napisz bezpośrednio na '
+        t('Otwieramy Twój program pocztowy z gotową wiadomością – kliknij w nim „Wyślij”. ' +
+          'Nic się nie otworzyło? Napisz bezpośrednio na ',
+          'We are opening your e-mail app with a ready message – press “Send” there. ' +
+          'Nothing opened? Write directly to ')
       );
       var mail = document.createElement('a');
       mail.href = 'mailto:' + config.contactEmail;
       mail.textContent = config.contactEmail;
       statusEl.appendChild(mail);
-      statusEl.append(' lub ');
+      statusEl.append(t(' lub ', ' or '));
       var again = document.createElement('a');
       again.href = href;
-      again.textContent = 'spróbuj ponownie';
+      again.textContent = t('spróbuj ponownie', 'try again');
       statusEl.appendChild(again);
       statusEl.append('.');
       window.location.href = href;
@@ -222,7 +229,8 @@
 
     // Option 3: nothing configured – be honest, nothing was sent.
     setStatus(
-      'Formularz jest jeszcze konfigurowany – ta wiadomość nie została wysłana. Spróbuj ponownie wkrótce.',
+      t('Formularz jest jeszcze konfigurowany – ta wiadomość nie została wysłana. Spróbuj ponownie wkrótce.',
+        'The form is still being set up – this message was not sent. Please try again soon.'),
       'error'
     );
   });

@@ -9,33 +9,36 @@
 
   /**
    * @param {{name?:string,email?:string,company?:string,message?:string,consent?:boolean,website?:string,elapsedMs?:number}} data
+   * @param {string} [lang] 'en' = komunikaty po angielsku, domyślnie polskie
    * @returns {{valid: boolean, errors: Object<string,string>, spam: boolean}}
    */
-  function validateContact(data) {
+  function validateContact(data, lang) {
     var d = data || {};
+    // Komunikaty po polsku; dla strony angielskiej (lang === 'en') po angielsku.
+    function t(pl, en) { return lang === 'en' ? en : pl; }
     var errors = {};
     var name = String(d.name || '').trim();
     var email = String(d.email || '').trim();
     var company = String(d.company || '').trim();
     var message = String(d.message || '').trim();
 
-    if (!name) errors.name = 'Podaj swoje imię.';
-    else if (name.length < 2) errors.name = 'Imię jest za krótkie.';
-    else if (name.length > 100) errors.name = 'Maksymalnie 100 znaków.';
+    if (!name) errors.name = t('Podaj swoje imię.', 'Please enter your name.');
+    else if (name.length < 2) errors.name = t('Imię jest za krótkie.', 'That name is too short.');
+    else if (name.length > 100) errors.name = t('Maksymalnie 100 znaków.', '100 characters at most.');
 
-    if (!email) errors.email = 'Podaj adres e-mail.';
-    else if (!EMAIL_RE.test(email) || email.length > 150) errors.email = 'Sprawdź adres e-mail – np. jan@firma.pl.';
+    if (!email) errors.email = t('Podaj adres e-mail.', 'Please enter your e-mail address.');
+    else if (!EMAIL_RE.test(email) || email.length > 150) errors.email = t('Sprawdź adres e-mail – np. jan@firma.pl.', 'Please check the e-mail address, e.g. jane@company.com.');
 
-    if (company.length > 120) errors.company = 'Maksymalnie 120 znaków.';
+    if (company.length > 120) errors.company = t('Maksymalnie 120 znaków.', '120 characters at most.');
 
     var site = String(d.site || '').trim();
-    if (site && (!SITE_RE.test(site) || site.length > 200)) errors.site = 'Sprawdź adres strony – np. twojafirma.pl.';
+    if (site && (!SITE_RE.test(site) || site.length > 200)) errors.site = t('Sprawdź adres strony – np. twojafirma.pl.', 'Please check the website address, e.g. yourcompany.com.');
 
-    if (!message) errors.message = 'Napisz, w czym możemy pomóc.';
-    else if (message.length < 10) errors.message = 'Napisz proszę trochę więcej (min. 10 znaków).';
-    else if (message.length > 2000) errors.message = 'Maksymalnie 2000 znaków.';
+    if (!message) errors.message = t('Napisz, w czym możemy pomóc.', 'Tell us what you need help with.');
+    else if (message.length < 10) errors.message = t('Napisz proszę trochę więcej (min. 10 znaków).', 'Please write a little more (at least 10 characters).');
+    else if (message.length > 2000) errors.message = t('Maksymalnie 2000 znaków.', '2000 characters at most.');
 
-    if (!d.consent) errors.consent = 'Zaznacz zgodę, abyśmy mogli odpowiedzieć.';
+    if (!d.consent) errors.consent = t('Zaznacz zgodę, abyśmy mogli odpowiedzieć.', 'Please tick the box so we can reply.');
 
     return {
       valid: Object.keys(errors).length === 0,

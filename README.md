@@ -157,3 +157,13 @@ Jeśli sprawdzenie (`npm run build`) wykryje błąd, Render nie podmieni działa
 
 ## Tryb AI w demo (w przyszłości)
 Demo na stronie działa lokalnie, bez AI. Wersja z prawdziwym modelem Claude jest w osobnym projekcie `beauty-ai-assistant` i wymaga serwera Node.js (Render Web Service) oraz klucza API ustawionego w panelu Render jako zmienna środowiskowa – nigdy w plikach strony. Darmowy Web Service usypia się po 15 min bez ruchu; bez usypiania od ok. $7/mies. plus koszt zapytań do API.
+
+## Wersja 8: programowanie, realizacje, wersja angielska
+
+- Sekcje „Programowanie i strony” (`#programowanie`) oraz „Realizacje” (`#realizacje`) są w `public/index.html`.
+  Zdjęcia realizacji leżą w `public/assets/img/`. W realizacjach pokazujemy tylko prawdziwe projekty.
+- Cena stałej opieki nad stroną („Od 249 zł miesięcznie”) występuje w dwóch miejscach w `public/index.html`:
+  w ramce pod sekcją „Programowanie i strony” oraz w dopisku pod cennikiem. Zmieniając cenę, popraw oba.
+- Wersja angielska to `public/en/index.html` (adres `/en/`). Formularz na niej działa tak samo jak polski,
+  a komunikaty są po angielsku (`validation.js` i `main.js` rozpoznają `<html lang="en">`).
+- Do CV i LinkedIna: `https://aivelly.onrender.com/en/` (po angielsku) albo `https://aivelly.onrender.com/` (po polsku).
